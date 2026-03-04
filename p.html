@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>NUXLY HTML</title>
+<style>
+    body {
+        text-align: center;
+        background: #111;
+        color: white;
+        font-family: Arial;
+    }
+    canvas {
+        background: black;
+        display: block;
+        margin: 20px auto;
+        border: 3px solid white;
+    }
+    button {
+        font-size: 18px;
+        padding: 8px 12px;
+        margin: 5px;
+        cursor: pointer;
+    }
+    .controls {
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h1>🎮 NUXLY HTML</h1>
+<button onclick="startGame()">▶ PLAY</button>
+
+<h3>Score: <span id="score">0</span> | Level: <span id="level">1</span></h3>
+
+<canvas id="game" width="400" height="400"></canvas>
+
+<div class="controls">
+    <div>
+        <button onclick="setDirection('UP')">⬆️</button>
+    </div>
+    <div>
+        <button onclick="setDirection('LEFT')">⬅️</button>
+        <button onclick="setDirection('DOWN')">⬇️</button>
+        <button onclick="setDirection('RIGHT')">➡️</button>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let box = 20;
+let snake;
+let food;
+let direction;
+let score;
+let level;
+let speed;
+let game;
+
+function startGame() {
+    snake = [{x: 200, y: 200}];
+    food = randomFood();
+    direction = "RIGHT";
+    score = 0;
+    level = 1;
+    speed = 300; // awal lambat (5%)
+    document.getElementById("score").innerText = score;
+    document.getElementById("level").innerText = level;
+    clearInterval(game);
+    game = setInterval(draw, speed);
+}
+
+function randomFood() {
+    return {
+        x: Math.floor(Math.random()*20)*box,
+        y: Math.floor(Math.random()*20)*box
+    };
+}
+
+function setDirection(dir) {
+    direction = dir;
+}
+
+function draw() {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, 400, 400);
+
+    for (let i = 0; i < snake.length; i++) {
+        ctx.fillStyle = i === 0 ? "lime" : "green";
+        ctx.fillRect(snake[i].x, snake[i].y, box, box);
+    }
+
+    ctx.fillStyle = "red";
+    ctx.fillRect(food.x, food.y, box, box);
+
+    let headX = snake[0].x;
+    let headY = snake[0].y;
+
+    if (direction === "LEFT") headX -= box;
+    if (direction === "UP") headY -= box;
+    if (direction === "RIGHT") headX += box;
+    if (direction === "DOWN") headY += box;
+
+    if (headX === food.x && headY === food.y) {
+        score++;
+        document.getElementById("score").innerText = score;
+        food = randomFood();
+
+        if (score % 5 === 0) {
+            level++;
+            document.getElementById("level").innerText = level;
+            speed = speed * 0.95; // naik 5%
+            clearInterval(game);
+            game = setInterval(draw, speed);
+        }
+    } else {
+        snake.pop();
+    }
+
+    let newHead = {x: headX, y: headY};
+
+    if (
+        headX < 0 || headY < 0 ||
+        headX >= canvas.width ||
+        headY >= canvas.height ||
+        collision(newHead, snake)
+    ) {
+        clearInterval(game);
+        alert("Game Over! Score kamu: " + score);
+    }
+
+    snake.unshift(newHead);
+}
+
+function collision(head, array) {
+    for (let i = 0; i < array.length; i++) {
+        if (head.x === array[i].x && head.y === array[i].y) {
+            return true;
+        }
+    }
+    return false;
+}
+</script>
+
+</body>
+
+•       dibuat oleh nuxlyy
